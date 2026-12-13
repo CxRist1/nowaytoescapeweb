@@ -1,0 +1,15 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+
+  "name": "horror-survival-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-13",
+
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "noway-db",
+      "database_id": "2435b32d-e840-4f3e-8c21-3570a31de8eb"
+    }
+  ]
+}
