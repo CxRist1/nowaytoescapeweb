@@ -3,22 +3,25 @@ import { hashPassword, verifyPassword } from "../utils/password";
 import { jsonResponse } from "../utils/response";
 import { generateSessionToken, hashSessionToken } from "../utils/token";
 
+const REGISTER_EMAIL_PATTERN =
+  /^[a-z0-9!#$%&'*+\/=?^_\x60{|}~-]+(?:\.[a-z0-9!#$%&'*+\/=?^_\x60{|}~-]+)*@[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$/;
+
 export async function handleRegister(
   request: Request,
   env: Env
 ): Promise<Response> {
   try {
     const body = await request.json<{
-      username?: string;
-      email?: string;
-      password?: string;
-    }>();
+      username?: unknown;
+      email?: unknown;
+      password?: unknown;
+    }>().catch(() => null);
 
-    const username = body.username?.trim();
-    const email = body.email?.trim().toLowerCase();
-    const password = body.password;
+    const username = typeof body?.username === "string" ? body.username.trim() : "";
+    const email = typeof body?.email === "string" ? body.email.trim().toLowerCase() : "";
+    const password = body?.password;
 
-    if (!username || !email || !password) {
+    if (!username || !email || typeof password !== "string" || !password) {
       return jsonResponse(
         {
           success: false,
@@ -44,6 +47,13 @@ export async function handleRegister(
           success: false,
           message: "Password must be at least 8 characters.",
         },
+        400
+      );
+    }
+
+    if (email.length > 254 || !REGISTER_EMAIL_PATTERN.test(email)) {
+      return jsonResponse(
+        { success: false, message: "Email address is invalid." },
         400
       );
     }

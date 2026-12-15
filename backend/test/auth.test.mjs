@@ -49,14 +49,40 @@ test("Register, Login and session validation against local D1", async (t) => {
 
   const account = {
     username: "SessionPlayer",
-    email: "Player@Example.test",
+    email: " Player+Game@Example.test ",
     password: randomUUID(),
   };
   const registered = await post("register", account);
   assert.equal(registered.status, 201);
   const { user } = await registered.json();
-  assert.equal(user.email, account.email.toLowerCase());
+  assert.equal(user.email, account.email.trim().toLowerCase());
   assert.equal((await post("register", account)).status, 409);
+
+  await t.test("Register rejects malformed JSON, wrong field types and invalid email", async () => {
+    const malformed = await server.fetch("/api/auth/register", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: "{",
+    });
+    assert.equal(malformed.status, 400);
+
+    const invalidAccount = { ...account, username: "InvalidPlayer" };
+    for (const body of [
+      null,
+      { ...invalidAccount, username: 123 },
+      { ...invalidAccount, email: 123 },
+      { ...invalidAccount, password: 123 },
+      { ...invalidAccount, email: "invalid-email" },
+      { ...invalidAccount, email: "player@-example.test" },
+      { ...invalidAccount, email: "player..game@example.test" },
+    ]) {
+      const response = await post("register", body);
+      assert.equal(response.status, 400);
+    }
+
+    const { count } = await DB.prepare("SELECT count(*) AS count FROM users").first();
+    assert.equal(count, 1);
+  });
 
   await t.test("rejects invalid client types and credentials", async () => {
     const request = { login: account.username, password: account.password };

@@ -1,0 +1,186 @@
+@import "tailwindcss";
+
+@theme {
+  --color-auth-bg: #101412;
+  --color-auth-field: #171d19;
+  --color-auth-text: #eff3e9;
+  --color-auth-muted: #a6b0a2;
+  --color-auth-line: #38463b;
+  --color-auth-accent: #c4ed88;
+}
+
+:root {
+  color-scheme: dark;
+  font-family: "Noto Sans Thai", "Leelawadee UI", system-ui, sans-serif;
+}
+
+body {
+  @apply m-0 bg-auth-bg text-auth-text antialiased;
+}
+
+.auth-layout {
+  @apply grid min-h-dvh;
+  grid-template-columns: minmax(0, 1fr) minmax(30rem, 0.88fr);
+}
+
+.brand-panel {
+  @apply relative isolate flex items-end overflow-hidden;
+  container-type: inline-size;
+  background: radial-gradient(ellipse at 52% 45%, #2a4432, #15241b 43%, #0d1912 80%);
+  border-inline-end: 1px solid #334238;
+}
+
+.corridor {
+  @apply pointer-events-none absolute inset-0;
+  background:
+    linear-gradient(90deg, #050a07b3 0%, transparent 43%, transparent 57%, #050a07a6 100%),
+    repeating-linear-gradient(90deg, #8dab8d16 0 1px, transparent 1px 8%),
+    linear-gradient(180deg, #121e17 0%, #253d2d 49%, #0c140f 100%);
+}
+
+.corridor__ceiling,
+.corridor__floor {
+  @apply absolute inset-0;
+}
+
+.corridor__ceiling {
+  clip-path: polygon(0 0, 100% 0, 58% 37%, 45% 37%);
+  background:
+    repeating-linear-gradient(0deg, #97ab8f18 0 1px, transparent 1px 4rem),
+    linear-gradient(180deg, #060b07, #304435);
+}
+
+.corridor__floor {
+  clip-path: polygon(45% 57%, 58% 57%, 100% 100%, 0 100%);
+  background:
+    linear-gradient(180deg, #afcf9e33 0, transparent 40%),
+    repeating-linear-gradient(0deg, #a9c3a729 0 1px, transparent 1px 4rem),
+    #101c14;
+}
+
+.corridor__door {
+  @apply absolute;
+  inset: 36.5% 41.7% 42.5% 44.7%;
+  border: clamp(3px, 0.55vw, 8px) solid #354c39;
+  border-block-end-color: #bfdfa1;
+  background: linear-gradient(95deg, #040907, #0c160e);
+  box-shadow: 0 0 3rem #a8de7652, inset 4px 0 0 #c5efa3a6;
+}
+
+.brand-panel::after {
+  content: "";
+  @apply pointer-events-none absolute inset-0;
+  background:
+    linear-gradient(180deg, transparent 40%, #0610093b 58%, #08110bea),
+    repeating-linear-gradient(0deg, #0002 0 1px, transparent 1px 4px);
+}
+
+.brand-content {
+  @apply relative z-10 w-full p-10 lg:p-16;
+}
+
+.brand-mark {
+  @apply mb-6 block h-9 w-6 border-y border-l-4 border-auth-accent;
+  transform: skewY(-12deg);
+}
+
+.brand-title {
+  color: #ecf1e6;
+  font-family: Impact, "Arial Narrow", "Franklin Gothic Heavy", sans-serif;
+  font-size: clamp(3rem, 14cqi, 9rem);
+  line-height: 0.86;
+  letter-spacing: -0.025em;
+  text-transform: uppercase;
+}
+
+.form-panel {
+  @apply flex items-center justify-center px-6 py-12 sm:px-12 lg:py-16;
+}
+
+.auth-content {
+  @apply w-full max-w-105;
+}
+
+.auth-nav {
+  @apply mb-10 flex w-fit rounded-lg border border-auth-line bg-auth-field p-1;
+}
+
+.auth-nav a {
+  @apply rounded-md px-4 py-2 text-sm font-semibold text-auth-muted transition-colors hover:text-auth-text;
+}
+
+.auth-nav a[aria-current="page"] {
+  @apply bg-auth-accent text-auth-bg;
+}
+
+.auth-heading {
+  @apply text-4xl font-extrabold leading-tight sm:text-5xl;
+}
+
+.auth-description {
+  @apply mt-3 text-sm leading-6 text-auth-muted sm:text-base;
+}
+
+form label {
+  @apply text-sm font-semibold;
+}
+
+form input {
+  @apply block min-h-13 w-full rounded-lg border border-auth-line bg-auth-field px-4 text-base text-auth-text;
+}
+
+form .password-input {
+  @apply pr-21;
+}
+
+a:focus-visible,
+button:focus-visible,
+form input:focus-visible {
+  @apply outline-2 outline-offset-2 outline-auth-accent;
+}
+
+.field-hint,
+.form-notice {
+  @apply text-sm leading-6 text-auth-muted;
+}
+
+.password-toggle {
+  @apply absolute inset-y-1 right-1 rounded-md px-3 text-sm font-semibold text-auth-accent hover:bg-white/5;
+}
+
+.submit-button {
+  @apply flex min-h-13 items-center justify-between rounded-lg bg-auth-accent px-5 font-bold text-auth-bg transition-colors hover:bg-[#d9f8ac];
+}
+
+.form-notice {
+  @apply min-h-12;
+}
+
+@media (max-width: 54rem) {
+  .auth-layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+  }
+
+  .brand-panel {
+    min-height: clamp(11rem, 38vw, 18rem);
+    border-inline-end: 0;
+    border-block-end: 1px solid #334238;
+  }
+
+  .brand-content {
+    @apply p-6 sm:p-9;
+  }
+
+  .brand-mark {
+    @apply mb-4 h-6 w-4;
+  }
+
+  .brand-title {
+    font-size: clamp(2.5rem, 8cqi, 5rem);
+  }
+
+  .form-panel {
+    @apply items-start;
+  }
+}
