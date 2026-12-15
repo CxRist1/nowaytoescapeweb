@@ -152,8 +152,28 @@ form input:focus-visible {
   @apply flex min-h-13 items-center justify-between rounded-lg bg-auth-accent px-5 font-bold text-auth-bg transition-colors hover:bg-[#d9f8ac];
 }
 
-.form-notice {
-  @apply min-h-12;
+.submit-button:disabled {
+  @apply cursor-wait opacity-65;
+}
+
+.form-error {
+  @apply text-[#ffad9e];
+}
+
+.form-success {
+  @apply text-auth-accent;
+}
+
+.account-details {
+  @apply grid gap-2 rounded-lg border border-auth-line bg-auth-field p-5;
+}
+
+.account-details dt {
+  @apply text-sm text-auth-muted;
+}
+
+.account-details dd {
+  @apply mb-3 text-base font-semibold wrap-anywhere last:mb-0;
 }
 
 @media (max-width: 54rem) {

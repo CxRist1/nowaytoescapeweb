@@ -10,35 +10,9 @@ test("Register, Login and session validation against local D1", async (t) => {
   t.after(() => server.close());
   await server.listen();
 
-  const { DB } = await server.getWorker().getEnv();
-  // The local fixture mirrors the existing authentication tables in noway-db.
-  await DB.batch([
-    DB.prepare(`
-      CREATE TABLE users (
-        user_id TEXT PRIMARY KEY,
-        username TEXT NOT NULL COLLATE NOCASE UNIQUE,
-        email TEXT NOT NULL COLLATE NOCASE UNIQUE,
-        password_hash TEXT NOT NULL,
-        email_verified INTEGER NOT NULL DEFAULT 0 CHECK (email_verified IN (0, 1)),
-        account_status TEXT NOT NULL DEFAULT 'active'
-          CHECK (account_status IN ('active', 'suspended', 'banned')),
-        created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
-        updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
-        last_login_at TEXT
-      )
-    `),
-    DB.prepare(`
-      CREATE TABLE auth_sessions (
-        session_id TEXT PRIMARY KEY,
-        user_id TEXT NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
-        token_hash TEXT NOT NULL UNIQUE,
-        client_type TEXT NOT NULL CHECK (client_type IN ('website', 'unity')),
-        created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
-        expires_at TEXT NOT NULL,
-        revoked_at TEXT
-      )
-    `),
-  ]);
+  const worker = server.getWorker();
+  await worker.applyD1Migrations("DB");
+  const { DB } = await worker.getEnv();
 
   const post = (route, body) => server.fetch(`/api/auth/${route}`, {
     method: "POST",
