@@ -44,55 +44,45 @@ export async function hashPassword(password: string): Promise<string> {
 
 export async function verifyPassword(
   password: string,
-  storedHash: string
+  storedHash?: string
 ): Promise<boolean> {
-  const parts = storedHash.split("$");
+  // Keep the derivation cost when no account matches or its stored hash is invalid.
+  let salt = new Uint8Array(16);
+  let iterations = ITERATIONS;
+  let expectedHash: Uint8Array | undefined;
+  const parts = storedHash?.split("$");
 
-  if (parts.length !== 4) {
-    return false;
-  }
+  if (parts?.length === 4) {
+    const [algorithm, iterationsString, saltBase64, hashBase64] = parts;
+    const storedIterations = Number(iterationsString);
 
-  const [algorithm, iterationsString, saltBase64, expectedHashBase64] = parts;
-
-  if (algorithm !== "pbkdf2_sha256") {
-    return false;
-  }
-
-  const iterations = Number(iterationsString);
-
-  if (!Number.isInteger(iterations) || iterations <= 0) {
-    return false;
-  }
-
-  const encoder = new TextEncoder();
-
-  const saltBinary = atob(saltBase64);
-  const salt = new Uint8Array(saltBinary.length);
-
-  for (let i = 0; i < saltBinary.length; i++) {
-    salt[i] = saltBinary.charCodeAt(i);
+    if (
+      algorithm === "pbkdf2_sha256" &&
+      Number.isInteger(storedIterations) &&
+      storedIterations > 0 &&
+      storedIterations <= ITERATIONS &&
+      /^[A-Za-z0-9+/]{22}==$/.test(saltBase64) &&
+      /^[A-Za-z0-9+/]{43}=$/.test(hashBase64)
+    ) {
+      salt = Uint8Array.from(atob(saltBase64), (byte) => byte.charCodeAt(0));
+      expectedHash = Uint8Array.from(atob(hashBase64), (byte) => byte.charCodeAt(0));
+      iterations = storedIterations;
+    }
   }
 
   const keyMaterial = await crypto.subtle.importKey(
     "raw",
-    encoder.encode(password),
+    new TextEncoder().encode(password),
     "PBKDF2",
     false,
     ["deriveBits"]
   );
 
   const hash = await crypto.subtle.deriveBits(
-    {
-      name: "PBKDF2",
-      hash: "SHA-256",
-      salt,
-      iterations,
-    },
+    { name: "PBKDF2", hash: "SHA-256", salt, iterations },
     keyMaterial,
     KEY_LENGTH
   );
 
-  const actualHashBase64 = bufferToBase64(hash);
-
-  return actualHashBase64 === expectedHashBase64;
+  return expectedHash !== undefined && crypto.subtle.timingSafeEqual(hash, expectedHash);
 }

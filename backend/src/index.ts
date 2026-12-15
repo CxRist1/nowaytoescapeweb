@@ -1,5 +1,5 @@
 import type { Env } from "./types/env";
-import { handleRegister,handleLogin } from "./routes/auth";
+import { handleLogin, handleRegister, handleSession } from "./routes/auth";
 import { jsonResponse } from "./utils/response";
 
 export default {
@@ -13,11 +13,15 @@ export default {
       return handleRegister(request, env);
     }
     if (
-  request.method === "POST" &&
-  url.pathname === "/api/auth/login"
-) {
-  return handleLogin(request, env);
-}
+      request.method === "POST" &&
+      url.pathname === "/api/auth/login"
+    ) {
+      return handleLogin(request, env);
+    }
+
+    if (request.method === "GET" && url.pathname === "/api/auth/session") {
+      return handleSession(request, env);
+    }
 
     if (request.method === "GET" && url.pathname === "/") {
       return jsonResponse({

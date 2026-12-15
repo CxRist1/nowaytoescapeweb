@@ -1,11 +1,10 @@
 export function jsonResponse(
   data: unknown,
-  status: number = 200
+  status: number = 200,
+  additionalHeaders?: HeadersInit
 ): Response {
-  return new Response(JSON.stringify(data), {
-    status,
-    headers: {
-      "Content-Type": "application/json",
-    },
-  });
+  const headers = new Headers(additionalHeaders);
+  headers.set("Content-Type", "application/json");
+
+  return new Response(JSON.stringify(data), { status, headers });
 }
