@@ -1,3 +1,4 @@
+import { RegisteredUsers } from "./RegisteredUsers";
 import { StrictMode, useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { createRoot } from "react-dom/client";
@@ -286,6 +287,7 @@ function App() {
               />
             </>
           )}
+          <a className="mt-8 inline-block text-sm text-auth-accent" href="/users">Registered Users</a>
         </div>
       </section>
     </main>
@@ -294,6 +296,6 @@ function App() {
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <App />
+    {["/users", "/users/"].includes(window.location.pathname) ? <RegisteredUsers /> : <App />}
   </StrictMode>
 );

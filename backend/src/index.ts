@@ -1,3 +1,4 @@
+import { handleUsers } from "./routes/users";
 import type { Env } from "./types/env";
 import { handleLogin, handleRegister, handleSession } from "./routes/auth";
 import { jsonResponse } from "./utils/response";
@@ -5,6 +6,10 @@ import { jsonResponse } from "./utils/response";
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
+
+    if (request.method === "GET" && url.pathname === "/api/users") {
+      return handleUsers(env);
+    }
 
     if (
       request.method === "POST" &&
